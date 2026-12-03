@@ -216,6 +216,15 @@
     margin-bottom: 14px;
   }
 
+  /* Says which company the styles below belong to, so nobody reads a short
+     list as "the template is missing". */
+  .card-section-hint {
+    font-size: 12px;
+    line-height: 17px;
+    color: var(--text-muted);
+    margin: -8px 0 12px 0;
+  }
+
   /* ---- Fields ---- */
   .field {
     margin-bottom: 14px;
@@ -709,7 +718,7 @@
 <body>
 
   <!-- Build/version marker — bump on every deploy so you can tell if the page updated -->
-  <div id="buildBadge" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-11-18 10:15</div>
+  <div id="buildBadge" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-03 11:30</div>
 
   <!-- Header -->
   <div class="header">
@@ -968,6 +977,7 @@
         <!-- Signature style -->
         <div class="card-section" id="styleSection">
           <div class="card-section-title">Signature style</div>
+          <div class="card-section-hint" id="styleHint"></div>
           <div class="field">
             <div class="template-options" id="templateOptions">
               <label class="template-option selected">
@@ -2301,7 +2311,14 @@
       const radio = label.querySelector('input[type="radio"]');
       label.classList.toggle('option-hidden', !allowed.includes(radio.value));
     });
-    document.getElementById('styleSection').classList.toggle('field-hidden', allowed.length < 2);
+    /* The picker always stays on screen. Hiding it when a company offered a
+       single style made the page look as though it had no styles at all, which
+       is what it looks like on any device that has not been used to pick a
+       company before. */
+    const companyName = (COMPANIES[currentCompany] || {}).name || 'this company';
+    document.getElementById('styleHint').textContent = allowed.length === 1
+      ? companyName + ' has one signature style.'
+      : companyName + ' has ' + allowed.length + ' signature styles — pick one.';
     document.getElementById('officeField').classList.toggle('field-hidden', currentCompany !== 'aec');
     document.getElementById('ctaSection').classList.toggle('field-hidden', CTA_COMPANIES.indexOf(currentCompany) === -1);
     if (!allowed.includes(currentTemplate)) {
