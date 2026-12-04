@@ -718,7 +718,7 @@
 <body>
 
   <!-- Build/version marker — bump on every deploy so you can tell if the page updated -->
-  <div id="buildBadge" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 12:15</div>
+  <div id="buildBadge" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
 
   <!-- Header -->
   <div class="header">
@@ -939,7 +939,7 @@
               <input type="checkbox" id="ctaToggle" />
               <span>
                 <span class="photo-toggle-title">Add the JumboBee banner under the signature</span>
-                <span class="photo-toggle-hint">The same band the APC test layout carries. Optional.</span>
+                <span class="photo-toggle-hint">The same band APC's Template 5 carries. Optional.</span>
               </span>
             </label>
             <div class="cta-area" id="ctaArea">
@@ -997,7 +997,9 @@
                 <input type="radio" name="template" value="template3apc" /> Template 4 &mdash; certifications &amp; socials
               </label>
               <label class="template-option">
-                <input type="radio" name="template" value="apctest" /> Test &mdash; socials &amp; JumboBee band
+                <!-- The value stays "apctest": it is the id this style is saved under in
+                     people's browsers, so renaming it would reset their choice. -->
+                <input type="radio" name="template" value="apctest" /> Template 5 &mdash; updated classic design
               </label>
               <label class="template-option">
                 <input type="radio" name="template" value="template1" /> Legacy template 1
@@ -1772,7 +1774,7 @@
   };
 
   /* ---- The JumboBee band ----
-     It is the bottom row of the Atlantic Project Cargo test layout and, for
+     It is the bottom row of Atlantic Project Cargo's Template 5 and, for
      the companies in CTA_COMPANIES, the banner the checkbox hangs under any
      other layout. One builder, so the two never drift apart.
 
@@ -2124,11 +2126,11 @@
 </table>`;
   }
 
-  /* ---- Test layout for Atlantic Project Cargo: socials along the top, the
-         certifications beside the contacts, and a JumboBee band underneath.
-         The band is part of this layout, so the separate CTA banner is left
-         off (see BANNERLESS) and never stacks on top of it. ---- */
-  function buildApcTestHTML(d) {
+  /* ---- Template 5, the updated classic for Atlantic Project Cargo: socials
+         along the top, the certifications beside the contacts, and a JumboBee
+         band underneath. The band is part of this layout, so the separate CTA
+         banner is left off (see BANNERLESS) and never stacks on top of it. ---- */
+  function buildApcClassicHTML(d) {
     const NAVY  = '#222572';
     const MUTED = '#989898';
     const LINE  = '#DAD9D9';
@@ -2309,7 +2311,7 @@
     nophoto:      buildNoPhotoHTML,
     nophototest:  buildNoPhotoTestHTML,
     template3apc: buildT3ApcHTML,
-    apctest:      buildApcTestHTML
+    apctest:      buildApcClassicHTML
   };
   /* Styles that print no photo, so the Photo section is of no use to them. */
   const PHOTOLESS = ['nophoto', 'nophototest', 'template3apc', 'apctest'];
