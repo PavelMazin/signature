@@ -718,7 +718,7 @@
 <body>
 
   <!-- Build/version marker — bump on every deploy so you can tell if the page updated -->
-  <div id="buildBadge" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 10:40</div>
+  <div id="buildBadge" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 12:15</div>
 
   <!-- Header -->
   <div class="header">
@@ -938,12 +938,16 @@
             <label class="photo-toggle">
               <input type="checkbox" id="ctaToggle" />
               <span>
-                <span class="photo-toggle-title">Add a banner under the signature</span>
-                <span class="photo-toggle-hint">A call to action with a button. Optional.</span>
+                <span class="photo-toggle-title">Add the JumboBee banner under the signature</span>
+                <span class="photo-toggle-hint">The same band the APC test layout carries. Optional.</span>
               </span>
             </label>
             <div class="cta-area" id="ctaArea">
-              <div class="field">
+              <!-- The band's wording is JumboBee's own and is fixed in the
+                   layout, so these four inputs steer nothing today. They stay
+                   in the page because buildCtaCardHTML still reads them: unhide
+                   them if that banner ever comes back. -->
+              <div class="field field-hidden">
                 <span class="field-label">Banner style</span>
                 <div class="template-options" id="ctaStyleOptions">
                   <label class="template-option selected">
@@ -954,15 +958,15 @@
                   </label>
                 </div>
               </div>
-              <div class="field">
+              <div class="field field-hidden">
                 <label for="ctaHeading">Heading</label>
                 <input id="ctaHeading" type="text" value="Looking for equipment to buy?" />
               </div>
-              <div class="field">
+              <div class="field field-hidden">
                 <label for="ctaSub">Subtitle</label>
                 <input id="ctaSub" type="text" value="Check out our inventory on JumboBee" />
               </div>
-              <div class="field">
+              <div class="field field-hidden">
                 <label for="ctaLabel">Button text</label>
                 <input id="ctaLabel" type="text" value="Browse" />
               </div>
@@ -1759,7 +1763,7 @@
   }
 
   /* ---- Banner under the signature, Atlantic Project Cargo only ---- */
-  const CTA_COMPANIES = ['apc'];
+  const CTA_COMPANIES = ['apc', 'ahl'];
 
   /* The banner is the bottom band of the signature, in one of two fills. */
   const CTA_FILLS = {
@@ -1767,7 +1771,67 @@
     white: { bg: '#FFFFFF', edge: '#E9E9E9' }
   };
 
+  /* ---- The JumboBee band ----
+     It is the bottom row of the Atlantic Project Cargo test layout and, for
+     the companies in CTA_COMPANIES, the banner the checkbox hangs under any
+     other layout. One builder, so the two never drift apart.
+
+     The band's fill is baked into the wordmark and the machine strip, so those
+     images have to sit on exactly this green. The hairline is DGREEN at 40%
+     over the fill, flattened so no rgba is needed. The wording is JumboBee's
+     own creative and is fixed here; only the link comes from the CTA section,
+     so a UTM link keeps working. */
+  function buildJbBandHTML(d) {
+    const BAND   = '#EBF4A5';
+    const DGREEN = '#2E5630';
+    const BLACK  = '#000000';
+    const RULE   = '#9FB576';
+    const FF     = "'Montserrat',Helvetica,Arial,sans-serif";
+    const jbUrl  = /^https?:\/\//i.test(d.ctaUrl) ? d.ctaUrl : 'https://' + d.ctaUrl;
+
+    return `<table cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="${BAND}" style="width:100%;border-collapse:collapse;background:${BAND};border-radius:6px;">
+        <tr>
+          <td width="193" style="width:193px;padding:10px 0 8px 12px;vertical-align:middle;font-family:${FF};white-space:nowrap;">
+            <table cellpadding="0" cellspacing="0" border="0" width="193" style="width:193px;border-collapse:collapse;">
+              <tr>
+                <td style="padding:0 0 5px 0;line-height:0;font-size:0;"><a href="${escHtml(jbUrl)}" target="_blank" style="display:block;border:0;text-decoration:none;"><img src="${A_LOGOS}sig-jb-wordmark-flat.png" width="81" height="12" alt="JumboBee" border="0" style="display:block;width:81px;height:12px;border:0;outline:none;"></a></td>
+              </tr>
+              <tr>
+                <td style="padding:0 0 6px 0;font-family:${FF};font-size:8px;line-height:10px;color:${BLACK};letter-spacing:0.16px;">The Heavy Equipment Marketplace</td>
+              </tr>
+              <tr>
+                <td style="padding:6px 0 0 0;border-top:1px solid ${RULE};font-family:${FF};font-size:10px;line-height:12px;color:${BLACK};letter-spacing:0.2px;"><span style="font-style:italic;font-weight:600;color:${DGREEN};">Need Equipment?</span> Find It on <span style="font-style:italic;font-weight:600;color:${DGREEN};">JumboBee</span></td>
+              </tr>
+            </table>
+          </td>
+          <td align="center" width="100%" style="width:100%;text-align:center;vertical-align:middle;line-height:0;font-size:0;"><a href="${escHtml(jbUrl)}" target="_blank" style="display:block;border:0;text-decoration:none;"><img src="${A_LOGOS}sig-apc-machines-black.png" width="197" height="47" alt="JumboBee" border="0" style="display:block;width:197px;height:47px;border:0;outline:none;margin:0 auto;"></a></td>
+          <td align="right" width="96" style="width:96px;padding:0 16px 0 0;text-align:right;vertical-align:middle;">
+            <table cellpadding="0" cellspacing="0" border="0" width="80" align="right" style="width:80px;border-collapse:collapse;margin-left:auto;">
+              <tr>
+                <td bgcolor="${DGREEN}" align="center" width="80" height="36" style="width:80px;height:36px;background:${DGREEN};border-radius:6px;padding:6px 8px;text-align:center;">
+                  <a href="${escHtml(jbUrl)}" target="_blank" style="display:block;font-family:${FF};font-size:10px;line-height:12px;font-weight:500;color:#ffffff;text-decoration:none;letter-spacing:0.2px;text-align:center;white-space:nowrap;">VIEW<br>EQUIPMENT</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>`;
+  }
+
   function buildCtaHTML(d) {
+    return `<table cellpadding="0" cellspacing="0" border="0" width="600" bgcolor="#ffffff" style="width:600px;max-width:600px;border-collapse:collapse;background:#ffffff;">
+  <tr>
+    <td bgcolor="#ffffff" style="padding:16px 18px 18px 18px;background:#ffffff;">
+      ${buildJbBandHTML(d)}
+    </td>
+  </tr>
+</table>`;
+  }
+
+  /* The banner this replaced: a card with an editable heading, subtitle and
+     button, in light green or white. Unused — call it from buildCtaHTML to
+     bring it back, and unhide the CTA fields it reads. */
+  function buildCtaCardHTML(d) {
     const GREEN  = '#102A15';
     const MUTED  = '#5F6B5A';
     const BUTTON = '#BDCE83';
@@ -2068,17 +2132,6 @@
     const NAVY  = '#222572';
     const MUTED = '#989898';
     const LINE  = '#DAD9D9';
-    /* The JumboBee band: its fill is baked into the wordmark and the machines,
-       so those two images have to stay on exactly this green. */
-    const BAND   = '#EBF4A5';
-    const DGREEN = '#2E5630';
-    const BLACK  = '#000000';
-    /* The hairline under the tagline is DGREEN at 40% over BAND, flattened so
-       it needs no rgba. */
-    const RULE = '#9FB576';
-    /* The band carries JumboBee's own creative, so its wording is fixed here
-       rather than taken from the CTA fields. Only the link still comes from
-       the CTA section, so a UTM link keeps working. */
     const FF    = "'Montserrat',Helvetica,Arial,sans-serif";
     const company = COMPANIES.apc;
     const website = (d.website || company.website).replace(/^https?:\/\//, '');
@@ -2162,33 +2215,7 @@
   </tr>
   <tr>
     <td bgcolor="#ffffff" style="padding:16px 18px 18px 18px;background:#ffffff;">
-      <table cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="${BAND}" style="width:100%;border-collapse:collapse;background:${BAND};border-radius:6px;">
-        <tr>
-          <td width="193" style="width:193px;padding:10px 0 8px 12px;vertical-align:middle;font-family:${FF};white-space:nowrap;">
-            <table cellpadding="0" cellspacing="0" border="0" width="193" style="width:193px;border-collapse:collapse;">
-              <tr>
-                <td style="padding:0 0 5px 0;line-height:0;font-size:0;"><a href="${escHtml(jbUrl)}" target="_blank" style="display:block;border:0;text-decoration:none;"><img src="${A_LOGOS}sig-jb-wordmark-flat.png" width="81" height="12" alt="JumboBee" border="0" style="display:block;width:81px;height:12px;border:0;outline:none;"></a></td>
-              </tr>
-              <tr>
-                <td style="padding:0 0 6px 0;font-family:${FF};font-size:8px;line-height:10px;color:${BLACK};letter-spacing:0.16px;">The Heavy Equipment Marketplace</td>
-              </tr>
-              <tr>
-                <td style="padding:6px 0 0 0;border-top:1px solid ${RULE};font-family:${FF};font-size:10px;line-height:12px;color:${BLACK};letter-spacing:0.2px;"><span style="font-style:italic;font-weight:600;color:${DGREEN};">Need Equipment?</span> Find It on <span style="font-style:italic;font-weight:600;color:${DGREEN};">JumboBee</span></td>
-              </tr>
-            </table>
-          </td>
-          <td align="center" width="100%" style="width:100%;text-align:center;vertical-align:middle;line-height:0;font-size:0;"><a href="${escHtml(jbUrl)}" target="_blank" style="display:block;border:0;text-decoration:none;"><img src="${A_LOGOS}sig-apc-machines-black.png" width="197" height="47" alt="JumboBee" border="0" style="display:block;width:197px;height:47px;border:0;outline:none;margin:0 auto;"></a></td>
-          <td align="right" width="96" style="width:96px;padding:0 16px 0 0;text-align:right;vertical-align:middle;">
-            <table cellpadding="0" cellspacing="0" border="0" width="80" align="right" style="width:80px;border-collapse:collapse;margin-left:auto;">
-              <tr>
-                <td bgcolor="${DGREEN}" align="center" width="80" height="36" style="width:80px;height:36px;background:${DGREEN};border-radius:6px;padding:6px 8px;text-align:center;">
-                  <a href="${escHtml(jbUrl)}" target="_blank" style="display:block;font-family:${FF};font-size:10px;line-height:12px;font-weight:500;color:#ffffff;text-decoration:none;letter-spacing:0.2px;text-align:center;white-space:nowrap;">VIEW<br>EQUIPMENT</a>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-      </table>
+      ${buildJbBandHTML(d)}
     </td>
   </tr>
 </table>`;
