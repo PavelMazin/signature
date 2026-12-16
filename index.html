@@ -718,7 +718,7 @@
 <body>
 
   <!-- Build/version marker — bump on every deploy so you can tell if the page updated -->
-  <div id="buildBadge" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
+  <div id="buildBadge" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-16 11:20</div>
 
   <!-- Header -->
   <div class="header">
@@ -1425,6 +1425,39 @@
     avatarStatus.innerHTML = '<div style="display:flex;align-items:center;gap:6px;padding:8px 10px;background:' + c.bg + ';border:1px solid ' + c.border + ';border-radius:6px;font-size:12px;color:' + c.color + ';line-height:1.4;"><span style="flex-shrink:0;">' + c.icon + '</span><span>' + text + '</span></div>';
   }
 
+  /* Is the photo reachable on the site right now? Nothing else may answer
+     this: a file picked in this browser, or a name kept in localStorage, is
+     no proof that GitHub Pages serves it yet. */
+  let avatarLive = false;
+  let avatarWatchToken = 0;   // a newer watch cancels the one before it
+
+  /* Uploading only commits the file; Pages publishes it a minute or so later,
+     and a signature sent in between arrives with a broken image. The green
+     tick used to appear on upload, which is why it could lie. Now the builder
+     keeps asking the real URL and turns green only once the site serves it. */
+  async function watchPhotoGoLive(fileName) {
+    const token = ++avatarWatchToken;
+    const started = Date.now();
+    const LIMIT = 5 * 60 * 1000;
+    avatarLive = false;
+    showAvatarStatus('loading', 'Photo uploaded. Publishing to the site...');
+    while (token === avatarWatchToken) {
+      const live = await photoIsLive(A_AVATARS + fileName);
+      if (token !== avatarWatchToken) return;   // replaced, or the photo was switched off
+      if (live) {
+        avatarLive = true;
+        showAvatarStatus('success', 'Photo is live on the site. Copies and downloads will include it.');
+        updateSignature();
+        return;
+      }
+      if (Date.now() - started > LIMIT) {
+        showAvatarStatus('error', 'The photo is still not on the site. Press Copy or Download again in a minute.');
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+
   function sanitizeHTML(html) {
     const tmp = document.createElement('div');
     tmp.innerHTML = html;
@@ -1497,7 +1530,7 @@
       if (saved.avatarFileName) {
         avatarFileName = saved.avatarFileName;
         avatarUploadBtn.textContent = 'Replace photo';
-        showAvatarStatus('success', 'Photo: ' + avatarFileName);
+        watchPhotoGoLive(avatarFileName);
       }
       if (saved.template) {
         currentTemplate = saved.template;
@@ -2493,6 +2526,8 @@
 
   avatarToggle.addEventListener('change', () => {
     avatarUploadArea.classList.toggle('visible', avatarToggle.checked);
+    if (!avatarToggle.checked) avatarWatchToken++;                        // nothing to wait for
+    else if (avatarFileName && !avatarLive) watchPhotoGoLive(avatarFileName);
     updateSignature();
   });
 
@@ -2616,12 +2651,14 @@
 
     uploadAvatarToGitHub(avatarDataURL).then((name) => {
       avatarFileName = name;
-      showAvatarStatus('success', 'Photo uploaded. It goes live on the site within a minute or two.');
       updateSignature();
+      watchPhotoGoLive(name);
     }).catch((err) => {
       console.error(err);
       showAvatarStatus('error', 'Upload failed: ' + err.message);
       avatarFileName = '';
+      avatarLive = false;
+      avatarWatchToken++;
       updateSignature();
     });
   });
@@ -2706,12 +2743,15 @@
     }
 
     // Pages publishes an upload with a delay; a photo that 404s must not ship.
-    if (!skipPhoto && avatarToggle.checked && avatarFileName) {
+    if (!skipPhoto && avatarToggle.checked && avatarFileName && !avatarLive) {
       copyLabel.textContent = 'Checking photo...';
       const live = await photoIsLive(A_AVATARS + avatarFileName);
-      if (!live) {
+      if (live) {
+        avatarLive = true;
+      } else {
         skipPhoto = true;
         reason = 'it is still publishing';
+        watchPhotoGoLive(avatarFileName);   // keep asking, and go green when it lands
       }
     }
     copyLabel.textContent = restoreLabel;
