@@ -540,7 +540,9 @@
     padding: 24px;
   }
   .gmail-zone {
-    background: #B9B9B9;
+    /* White, like the mail the signature lands in. The grey was meant to show
+       where the block ends; the dashed border already says that. */
+    background: #ffffff;
     border: 1px dashed #d0d4db;
     border-radius: var(--radius-sm);
     padding: 28px;
@@ -722,7 +724,7 @@
        using the builder. Bump data-deployed instead on every deploy — it is
        what tells you whether the page you are looking at is the new one
        (curl the page and grep for data-deployed). -->
-  <div id="buildBadge" data-deployed="2026-12-17 13:20" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
+  <div id="buildBadge" data-deployed="2026-12-17 14:30" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
 
   <!-- Header -->
   <div class="header">
@@ -1858,7 +1860,7 @@
   function buildCtaHTML(d) {
     return `<table cellpadding="0" cellspacing="0" border="0" width="600" bgcolor="#ffffff" style="width:600px;max-width:600px;border-collapse:collapse;background:#ffffff;">
   <tr>
-    <td bgcolor="#ffffff" style="padding:16px 18px 18px 18px;background:#ffffff;">
+    <td bgcolor="#ffffff" style="padding:16px 0 18px 0;background:#ffffff;">
       ${buildJbBandHTML(d)}
     </td>
   </tr>
@@ -1991,7 +1993,7 @@
 
     return `<table cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px;max-width:600px;border-collapse:collapse;font-family:${P.FF};">
   <tr>
-    <td width="204" style="width:204px;padding:22px 20px;border-right:1px solid ${P.BORDER};vertical-align:middle;text-align:center;">
+    <td width="204" style="width:204px;padding:22px 20px 22px 0;border-right:1px solid ${P.BORDER};vertical-align:middle;text-align:center;">
       ${photoHtml}<div style="font-family:${P.FF};font-size:14px;line-height:20px;font-weight:700;color:${P.TXT};">${escHtml(d.name)}</div>
       <div style="font-family:${P.FF};font-size:12px;line-height:20px;font-weight:600;color:${P.ACCENT};">${escHtml(d.title)}</div>
     </td>
@@ -2025,7 +2027,7 @@
 
     return `<table cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px;max-width:600px;border-collapse:collapse;font-family:${P.FF};">
   <tr>
-    <td style="padding:32px;">
+    <td style="padding:32px 0;">
       <table cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:collapse;">
         <tr>
           <td style="padding:0 0 24px 0;">
@@ -2122,7 +2124,7 @@
 
     return `<table cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px;max-width:600px;border-collapse:collapse;background:#ffffff;font-family:${FF};border-radius:6px;">
   <tr>
-    <td width="213" bgcolor="#ffffff" style="width:213px;padding:24px 18px;background:#ffffff;vertical-align:top;">
+    <td width="213" bgcolor="#ffffff" style="width:213px;padding:24px 18px 24px 0;background:#ffffff;vertical-align:top;">
       <table cellpadding="0" cellspacing="0" border="0" width="173" style="width:173px;border-collapse:collapse;">
         <tr>
           <td style="padding:0 0 24px 0;font-family:${FF};font-size:14px;line-height:26px;color:#000000;letter-spacing:0.28px;white-space:nowrap;">Thank you for your time,</td>
@@ -2214,7 +2216,7 @@
 
     return `<table cellpadding="0" cellspacing="0" border="0" width="600" bgcolor="#ffffff" style="width:600px;max-width:600px;border-collapse:collapse;background:#ffffff;font-family:${FF};">
   <tr>
-    <td bgcolor="#ffffff" style="padding:18px 18px 0 18px;background:#ffffff;">
+    <td bgcolor="#ffffff" style="padding:18px 0 0 0;background:#ffffff;">
       <table cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:collapse;">
         <tr>
           <td style="font-family:${FF};font-size:14px;line-height:26px;color:#000000;letter-spacing:0.28px;white-space:nowrap;vertical-align:middle;">Thank you for your time,</td>
@@ -2226,7 +2228,7 @@
     </td>
   </tr>
   <tr>
-    <td bgcolor="#ffffff" style="padding:16px 18px 0 18px;background:#ffffff;">
+    <td bgcolor="#ffffff" style="padding:16px 0 0 0;background:#ffffff;">
       <table cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:collapse;">
         <tr>
           <td width="210" style="width:210px;padding:22px 0;${ruled}vertical-align:top;">
@@ -2265,7 +2267,7 @@
     </td>
   </tr>
   <tr>
-    <td bgcolor="#ffffff" style="padding:16px 18px 18px 18px;background:#ffffff;">
+    <td bgcolor="#ffffff" style="padding:16px 0 18px 0;background:#ffffff;">
       ${buildJbBandHTML(d)}
     </td>
   </tr>
