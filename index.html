@@ -44,8 +44,7 @@
     padding: 32px 32px 28px;
   }
   .header-inner {
-    max-width: 1100px;
-    margin: 0 auto;
+    max-width: none;
   }
   .header h1 {
     font-size: 26px;
@@ -61,8 +60,7 @@
 
   /* ---- Page ---- */
   .page {
-    max-width: 1100px;
-    margin: 0 auto;
+    max-width: none;
     padding: 24px 32px 48px;
   }
 
@@ -188,7 +186,7 @@
   /* ---- Layout ---- */
   .layout {
     display: grid;
-    grid-template-columns: 380px 1fr;
+    grid-template-columns: 420px minmax(0, 1fr);
     gap: 24px;
     align-items: start;
   }
@@ -657,11 +655,16 @@
     background: #2a2780;
   }
 
+  /* Under this the preview column is narrower than the 600px signature and
+     would start scrolling, so give it the whole width instead. */
+  @media (max-width: 1220px) {
+    .layout { grid-template-columns: 1fr; }
+    .preview-wrap { position: static; }
+  }
+
   @media (max-width: 900px) {
     .header { padding: 24px 18px 20px; }
     .page { padding: 18px; }
-    .layout { grid-template-columns: 1fr; }
-    .preview-wrap { position: static; }
 
     .steps-bar { gap: 8px; }
     .step-chip { padding: 6px 12px; font-size: 12px; }
@@ -724,7 +727,7 @@
        using the builder. Bump data-deployed instead on every deploy — it is
        what tells you whether the page you are looking at is the new one
        (curl the page and grep for data-deployed). -->
-  <div id="buildBadge" data-deployed="2026-12-17 14:30" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
+  <div id="buildBadge" data-deployed="2026-12-17 15:40" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
 
   <!-- Header -->
   <div class="header">
