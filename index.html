@@ -722,7 +722,7 @@
        using the builder. Bump data-deployed instead on every deploy — it is
        what tells you whether the page you are looking at is the new one
        (curl the page and grep for data-deployed). -->
-  <div id="buildBadge" data-deployed="2026-12-16 18:40" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
+  <div id="buildBadge" data-deployed="2026-12-17 10:30" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
 
   <!-- Header -->
   <div class="header">
@@ -1922,7 +1922,11 @@
 
     const items = [];
     items.push({ icon: 'address', html: escHtml(d.address) });
-    items.push({ icon: 'phone', html:
+    /* Clearing the phone field removes its row, the way mobile, email and
+       website already behave. Someone who only has a mobile used to type the
+       same number into both boxes, because emptying this one left the handset
+       icon sitting beside a blank line. The extension goes with it. */
+    if (d.hasPhone) items.push({ icon: 'phone', html:
       `<a href="${telHref(d.phone)}" style="color:${TXT};text-decoration:none;">${escHtml(d.phone)}${d.ext ? ',' : ''}</a>` +
       (d.ext ? `&nbsp;&nbsp;Ext.&nbsp;${escHtml(d.ext)}` : '') });
     if (d.mobile) items.push({ icon: 'mobile', html:
@@ -2294,6 +2298,7 @@
       ext:        fields.phoneExt.value.trim(),
       mobile:     fields.mobile.value.trim(),
       hasEmail:   !!fields.email.value.trim() && fields.email.value.trim() !== '[email]',
+      hasPhone:   !!fields.phone.value.trim() && fields.phone.value.trim() !== '[phone number]',
       company:    currentCompany,
       office:     currentOffice,
       ctaOn:      ctaToggle.checked,
