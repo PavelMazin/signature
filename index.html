@@ -722,7 +722,7 @@
        using the builder. Bump data-deployed instead on every deploy — it is
        what tells you whether the page you are looking at is the new one
        (curl the page and grep for data-deployed). -->
-  <div id="buildBadge" data-deployed="2026-12-16 12:05" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
+  <div id="buildBadge" data-deployed="2026-12-16 18:40" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
 
   <!-- Header -->
   <div class="header">
@@ -1392,16 +1392,14 @@
     const fileName = 'avatar_' + generateAvatarId() + '.png';
     const base64 = dataURL.split(',')[1];
 
-    // delete old avatar if exists
-    if (avatarFileName) {
-      try {
-        await fetch(WORKER_URL, {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ fileName: avatarFileName })
-        });
-      } catch (e) {}
-    }
+    /* Nothing is deleted here, deliberately.
+       A signature is not a page we control once it is sent: it lives in
+       everyone's mail client and in every message already in their archive,
+       and each copy points at one fixed URL. Removing the previous upload
+       used to break every one of those at a stroke -- and because the name
+       of the "previous" photo is whatever this browser made last, a person
+       building a signature for a colleague would silently delete someone
+       else's. Thirty-eight photos cost under two megabytes. Keep them all. */
 
     // upload new avatar
     const res = await fetch(WORKER_URL, {
