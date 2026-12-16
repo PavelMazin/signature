@@ -722,7 +722,7 @@
        using the builder. Bump data-deployed instead on every deploy — it is
        what tells you whether the page you are looking at is the new one
        (curl the page and grep for data-deployed). -->
-  <div id="buildBadge" data-deployed="2026-12-17 12:10" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
+  <div id="buildBadge" data-deployed="2026-12-17 13:20" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
 
   <!-- Header -->
   <div class="header">
@@ -1045,8 +1045,8 @@
           <div class="card-section-title">Contact details</div>
 
           <div class="field">
-            <label for="phone">Phone number</label>
-            <input id="phone" type="text" value="[phone number]" />
+            <label for="phone">Phone number <span style="font-weight:400;color:var(--text-muted);">&mdash; optional</span></label>
+            <input id="phone" type="text" placeholder="+(1) 305-224-1975" />
           </div>
 
           <div class="field t3-only">
@@ -2095,6 +2095,10 @@
     const FF    = "'Montserrat',Helvetica,Arial,sans-serif";
     const company = COMPANIES.apc;
     const website = (d.website || company.website).replace(/^https?:\/\//, '');
+    /* Both number fields are optional. This row is headed "Mobile line", so
+       the mobile fills it when there is one; with neither given it goes. */
+    const phone   = d.mobile || (d.hasPhone ? d.phone : '');
+    const telHref = 'tel:' + String(phone).replace(/[^0-9+]/g, '');
 
     const certs = [
       { file: 'sig-cert-opca.png', label: 'OPCA' },
@@ -2155,7 +2159,7 @@
             <!-- Same 21px step as Template 5, so the two read alike in a thread. -->
             <div style="font-family:${FF};font-size:13px;line-height:17px;font-weight:500;color:${NAVY};padding:0 0 4px 0;">${escHtml(d.name)}, ${escHtml(d.title)}</div>
             <div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};padding:0 0 3px 0;">${escHtml(d.address)}</div>
-            <div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};padding:0 0 3px 0;">Mobile line: <a href="tel:${escHtml((d.phone||'').replace(/[^0-9+]/g,''))}" style="color:${NAVY};text-decoration:none;">${escHtml(d.phone)}</a></div>
+            ${phone ? `<div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};padding:0 0 3px 0;">Mobile line: <a href="${telHref}" style="color:${NAVY};text-decoration:none;">${escHtml(phone)}</a></div>` : ''}
             <div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};"><a href="https://${escHtml(website)}" target="_blank" style="color:${NAVY};text-decoration:underline;">${escHtml(website)}</a></div>
             ${extraBlock}
           </td>
@@ -2178,7 +2182,8 @@
     const company = COMPANIES.apc;
     const website = (d.website || company.website).replace(/^https?:\/\//, '');
     const jbUrl   = /^https?:\/\//i.test(d.ctaUrl) ? d.ctaUrl : 'https://' + d.ctaUrl;
-    const mobile  = d.mobile || d.phone;
+    /* Both number fields are optional; with neither given the line goes. */
+    const mobile  = d.mobile || (d.hasPhone ? d.phone : '');
     const telHref = 'tel:' + String(mobile).replace(/[^0-9+]/g, '');
 
     /* The row ends with the JumboBee mark, which links to the same place as the button. */
@@ -2251,7 +2256,7 @@
                  against 23/26/26/20 before. -->
             <div style="font-family:${FF};font-size:13px;line-height:17px;font-weight:500;color:${NAVY};padding:0 0 4px 0;">${escHtml(d.name)}, ${escHtml(d.title)}</div>
             <div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};padding:0 0 3px 0;">${escHtml(d.address)}</div>
-            <div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};padding:0 0 3px 0;">Direct Line: <a href="${telHref}" style="color:${NAVY};text-decoration:none;">${escHtml(mobile)}</a></div>
+            ${mobile ? `<div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};padding:0 0 3px 0;">Direct Line: <a href="${telHref}" style="color:${NAVY};text-decoration:none;">${escHtml(mobile)}</a></div>` : ''}
             <div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};"><a href="https://${escHtml(website)}" target="_blank" style="color:${NAVY};text-decoration:underline;">${escHtml(website)}</a></div>
             ${extraBlock}
           </td>
