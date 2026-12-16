@@ -727,7 +727,7 @@
        using the builder. Bump data-deployed instead on every deploy — it is
        what tells you whether the page you are looking at is the new one
        (curl the page and grep for data-deployed). -->
-  <div id="buildBadge" data-deployed="2026-12-17 16:50" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
+  <div id="buildBadge" data-deployed="2026-12-17 17:35" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
 
   <!-- Header -->
   <div class="header">
@@ -2002,8 +2002,14 @@
        own. Both cells carry the rules, so each reads as one line across the
        full width. The lower one gives way to the JumboBee band when it is
        there, which closes the block itself. */
+    const banded = ctaWillShow(d);
     const rules = `border-top:1px solid ${P.BORDER};`
-      + (ctaWillShow(d) ? '' : `border-bottom:1px solid ${P.BORDER};`);
+      + (banded ? '' : `border-bottom:1px solid ${P.BORDER};`);
+    /* With the band attached the signature's own trailing padding stacks on
+       top of the band's, which left a gap you could park a bus in. Pull it
+       in so the two sit about 20px apart however the layout is built. */
+    const tailL = banded ? '4px' : '22px';
+    const tailR = banded ? '4px' : '24px';
 
     const extraRow = d.hasExtra
       ? `<tr><td style="padding:16px 0 0 0;font-family:${P.FF};font-size:12px;line-height:18px;color:${SUB};">${d.extraHTML}</td></tr>`
@@ -2011,11 +2017,11 @@
 
     return `<table cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px;max-width:600px;border-collapse:collapse;font-family:${P.FF};">
   <tr>
-    <td width="204" style="width:204px;padding:22px 20px 22px 0;${rules}border-right:1px solid ${P.BORDER};vertical-align:middle;text-align:center;">
+    <td width="204" style="width:204px;padding:22px 20px ${tailL} 0;${rules}border-right:1px solid ${P.BORDER};vertical-align:middle;text-align:center;">
       ${photoHtml}<div style="font-family:${P.FF};font-size:14px;line-height:20px;font-weight:700;color:${P.TXT};">${escHtml(d.name)}</div>
       <div style="font-family:${P.FF};font-size:12px;line-height:20px;font-weight:600;color:${P.ACCENT};">${escHtml(d.title)}</div>
     </td>
-    <td style="padding:22px 32px 24px 32px;${rules}vertical-align:middle;">
+    <td style="padding:22px 32px ${tailR} 32px;${rules}vertical-align:middle;">
       <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
         <tr>
           <td style="padding:0 0 ${Math.max(12, 40 - (P.logoH - 16))}px 0;line-height:0;font-size:0;">${P.logoTable('left')}</td>
@@ -2045,7 +2051,7 @@
 
     return `<table cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px;max-width:600px;border-collapse:collapse;font-family:${P.FF};">
   <tr>
-    <td style="padding:32px 0;">
+    <td style="padding:32px 0 ${ctaWillShow(d) ? '4px' : '32px'} 0;">
       <table cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:collapse;">
         <tr>
           <td style="padding:0 0 24px 0;">
