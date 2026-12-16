@@ -722,7 +722,7 @@
        using the builder. Bump data-deployed instead on every deploy — it is
        what tells you whether the page you are looking at is the new one
        (curl the page and grep for data-deployed). -->
-  <div id="buildBadge" data-deployed="2026-12-17 11:05" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
+  <div id="buildBadge" data-deployed="2026-12-17 12:10" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
 
   <!-- Header -->
   <div class="header">
@@ -2152,10 +2152,11 @@
       <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;">
         <tr>
           <td style="border-left:1px solid ${LINE};padding:0 0 8px 18px;font-family:${FF};color:${NAVY};letter-spacing:0.26px;">
+            <!-- Same 21px step as Template 5, so the two read alike in a thread. -->
             <div style="font-family:${FF};font-size:13px;line-height:17px;font-weight:500;color:${NAVY};padding:0 0 4px 0;">${escHtml(d.name)}, ${escHtml(d.title)}</div>
-            <div style="font-family:${FF};font-size:13px;line-height:20px;color:${NAVY};padding:0 0 4px 0;">${escHtml(d.address)}</div>
-            <div style="font-family:${FF};font-size:13px;line-height:20px;color:${NAVY};padding:0 0 4px 0;">Mobile line: <a href="tel:${escHtml((d.phone||'').replace(/[^0-9+]/g,''))}" style="color:${NAVY};text-decoration:none;">${escHtml(d.phone)}</a></div>
-            <div style="font-family:${FF};font-size:13px;line-height:20px;color:${NAVY};"><a href="https://${escHtml(website)}" target="_blank" style="color:${NAVY};text-decoration:underline;">${escHtml(website)}</a></div>
+            <div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};padding:0 0 3px 0;">${escHtml(d.address)}</div>
+            <div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};padding:0 0 3px 0;">Mobile line: <a href="tel:${escHtml((d.phone||'').replace(/[^0-9+]/g,''))}" style="color:${NAVY};text-decoration:none;">${escHtml(d.phone)}</a></div>
+            <div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};"><a href="https://${escHtml(website)}" target="_blank" style="color:${NAVY};text-decoration:underline;">${escHtml(website)}</a></div>
             ${extraBlock}
           </td>
         </tr>
