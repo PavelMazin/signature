@@ -754,12 +754,16 @@
 </head>
 <body>
 
-  <!-- Build/version marker. The visible label is deliberately frozen at
-       2026-12-04 13:05: a date that moves prompts questions from the people
-       using the builder. Bump data-deployed instead on every deploy — it is
-       what tells you whether the page you are looking at is the new one
-       (curl the page and grep for data-deployed). -->
-  <div id="buildBadge" data-deployed="2026-12-17 18:23" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
+  <!-- Build/version marker. data-deployed is the one place the date is
+       written, on every deploy; the label below is printed from it, so the
+       two cannot drift apart the way they did while the label was frozen.
+       To tell whether a browser is holding an old copy, curl the page and
+       grep for data-deployed. -->
+  <div id="buildBadge" data-deployed="2026-12-17 18:26" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-17 18:26</div>
+  <script>(function () {
+    var b = document.getElementById('buildBadge');
+    b.textContent = 'build ' + b.getAttribute('data-deployed');
+  })();</script>
 
   <!-- Header -->
   <div class="header">
