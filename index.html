@@ -228,7 +228,7 @@
     margin-bottom: 14px;
   }
   .field:last-child { margin-bottom: 0; }
-  .field label:not(.company-option):not(.avatar-toggle):not(.template-option):not(.photo-toggle) {
+  .field label:not(.company-option):not(.avatar-toggle):not(.template-option):not(.photo-toggle):not(.field-use) {
     display: block;
     font-size: 12px;
     font-weight: 600;
@@ -236,6 +236,38 @@
     color: var(--text-secondary);
     letter-spacing: 0.01em;
   }
+  /* Each row's own on/off switch. Everything the signature can print is
+     optional, because people's contact details are not uniform: somebody with
+     one number should not have to type it into both boxes, and somebody with
+     no direct line should not be left with a blank beside a handset icon.
+     Unticking dims the box and drops that line from every template; the value
+     stays typed, so it can be switched back on without retyping. */
+  .field-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .field-use {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  .field-use input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .field.off input[type="text"] { opacity: 0.45; }
   .field input[type="text"] {
     width: 100%;
     height: 40px;
@@ -727,7 +759,7 @@
        using the builder. Bump data-deployed instead on every deploy — it is
        what tells you whether the page you are looking at is the new one
        (curl the page and grep for data-deployed). -->
-  <div id="buildBadge" data-deployed="2026-12-17 17:35" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
+  <div id="buildBadge" data-deployed="2026-12-17 18:23" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-04 13:05</div>
 
   <!-- Header -->
   <div class="header">
@@ -1040,7 +1072,10 @@
           </div>
 
           <div class="field">
-            <label for="jobTitle">Job title</label>
+            <div class="field-head">
+              <label for="jobTitle">Job title</label>
+              <label class="field-use"><input type="checkbox" id="useJobTitle" checked /> Show</label>
+            </div>
             <input id="jobTitle" type="text" value="[Job Title]" />
           </div>
         </div>
@@ -1050,32 +1085,50 @@
           <div class="card-section-title">Contact details</div>
 
           <div class="field">
-            <label for="phone">Phone number <span style="font-weight:400;color:var(--text-muted);">&mdash; optional</span></label>
+            <div class="field-head">
+              <label for="phone">Phone number</label>
+              <label class="field-use"><input type="checkbox" id="usePhone" checked /> Show</label>
+            </div>
             <input id="phone" type="text" placeholder="+(1) 305-224-1975" />
           </div>
 
           <div class="field t3-only">
-            <label for="phoneExt">Extension <span style="font-weight:400;color:var(--text-muted);">— optional</span></label>
+            <div class="field-head">
+              <label for="phoneExt">Extension</label>
+              <label class="field-use"><input type="checkbox" id="usePhoneExt" checked /> Show</label>
+            </div>
             <input id="phoneExt" type="text" placeholder="313" />
           </div>
 
           <div class="field t3-only">
-            <label for="mobile">Mobile phone <span style="font-weight:400;color:var(--text-muted);">— optional</span></label>
+            <div class="field-head">
+              <label for="mobile">Mobile phone</label>
+              <label class="field-use"><input type="checkbox" id="useMobile" checked /> Show</label>
+            </div>
             <input id="mobile" type="text" placeholder="+(1) 248-826-7233" />
           </div>
 
           <div class="field" id="emailField">
-            <label for="email">Work email</label>
+            <div class="field-head">
+              <label for="email">Work email</label>
+              <label class="field-use"><input type="checkbox" id="useEmail" checked /> Show</label>
+            </div>
             <input id="email" type="text" value="[email]" />
           </div>
 
           <div class="field">
-            <label for="website">Website</label>
+            <div class="field-head">
+              <label for="website">Website</label>
+              <label class="field-use"><input type="checkbox" id="useWebsite" checked /> Show</label>
+            </div>
             <input id="website" type="text" value="atlanticexpresscorp.com" placeholder="yourcompany.com" />
           </div>
 
           <div class="field">
-            <label for="address">Address</label>
+            <div class="field-head">
+              <label for="address">Address</label>
+              <label class="field-use"><input type="checkbox" id="useAddress" checked /> Show</label>
+            </div>
             <input id="address" type="text" value="[address]" />
           </div>
         </div>
@@ -1317,6 +1370,40 @@
     mobile:   document.getElementById('mobile')
   };
 
+  /* One tick per row: what the signature prints, as opposed to what was typed.
+     A value with its box unticked stays in the box and out of the signature,
+     so somebody who keeps two numbers on file can show whichever one the
+     template should carry without clearing the other. */
+  const uses = {
+    jobTitle: document.getElementById('useJobTitle'),
+    phone:    document.getElementById('usePhone'),
+    phoneExt: document.getElementById('usePhoneExt'),
+    mobile:   document.getElementById('useMobile'),
+    email:    document.getElementById('useEmail'),
+    website:  document.getElementById('useWebsite'),
+    address:  document.getElementById('useAddress')
+  };
+
+  /* A row with no tick of its own (the name) is always on. */
+  function fieldOn(key) {
+    return !uses[key] || uses[key].checked;
+  }
+  /* On, filled in, and not still holding its [placeholder]. */
+  function fieldSet(key, placeholder) {
+    const v = fields[key].value.trim();
+    return fieldOn(key) && !!v && v !== placeholder;
+  }
+  /* Dim the boxes whose rows are switched off. */
+  function syncFieldUse() {
+    Object.keys(uses).forEach((key) => {
+      const box = uses[key];
+      const input = fields[key];
+      if (!box || !input) return;
+      const wrap = input.closest('.field');
+      if (wrap) wrap.classList.toggle('off', !box.checked);
+    });
+  }
+
   const sigName       = document.getElementById('sig-name');
   const sigTitle      = document.getElementById('sig-title');
   const sigCompany    = document.getElementById('sig-company');
@@ -1507,6 +1594,11 @@
           fields[key].value = saved[key];
         }
       });
+      if (saved.uses && typeof saved.uses === 'object') {
+        Object.keys(uses).forEach((key) => {
+          if (typeof saved.uses[key] === 'boolean') uses[key].checked = saved.uses[key];
+        });
+      }
       if (typeof saved.extraTextHTML === 'string') {
         extraText.innerHTML = sanitizeHTML(saved.extraTextHTML);
       }
@@ -1573,6 +1665,8 @@
     Object.keys(fields).forEach((key) => {
       payload[key] = fields[key].value;
     });
+    payload.uses = {};
+    Object.keys(uses).forEach((key) => { payload.uses[key] = uses[key].checked; });
     payload.extraTextHTML = extraText.innerHTML;
     payload.company = currentCompany;
     payload.websiteFor = currentCompany;
@@ -1648,6 +1742,30 @@
     const extraRow = d.hasExtra
       ? `<tr><td style="padding:0 24px;height:56px;vertical-align:middle;border-top:1px solid ${divider};font-size:14px;line-height:1.5;font-family:Helvetica,Arial,sans-serif;color:${txtMain};">${d.extraHTML}</td></tr>` : '';
 
+    /* This layout sets its contacts two to a column. Switching a row off used
+       to be impossible here, so the grid was written out by hand; it is now
+       filled from whatever is left, the first half on the left, the rest on
+       the right, and the whole block goes when nothing is left at all. */
+    const contactItems = [];
+    if (d.hasPhone)   contactItems.push({ type: 'phone',   text: `<a href="tel:${escHtml((d.phone||'').replace(/[^0-9+]/g,''))}" style="color:${txtMain};text-decoration:none;">${escHtml(d.phone)}</a>` });
+    if (d.hasEmail)   contactItems.push({ type: 'email',   text: `<a href="mailto:${escHtml(d.email)}" style="color:${txtMain};text-decoration:none;">${escHtml(d.email)}</a>` });
+    if (d.hasAddress) contactItems.push({ type: 'address', text: escHtml(d.address) });
+    if (d.hasWebsite) contactItems.push({ type: 'globe',   text: `<a href="https://${escHtml(website)}" target="_blank" style="color:${txtMain};text-decoration:none;">${escHtml(website)}</a>` });
+
+    const contactCell = (list) => `<td style="padding:24px;vertical-align:top;">
+            ${list.map((c, i) => `<table cellpadding="0" cellspacing="0" border="0"${i < list.length - 1 ? ' style="margin-bottom:18px;"' : ''}><tr>
+              ${icoTd(c.type)}
+              <td style="color:${txtMain};font-size:14px;font-family:Helvetica,Arial,sans-serif;vertical-align:middle;white-space:nowrap;">${c.text}</td>
+            </tr></table>`).join('\n            ')}
+          </td>`;
+    const half = Math.ceil(contactItems.length / 2);
+    const contactBlock = contactItems.length === 0 ? '' : `<tr><td>
+        <table cellpadding="0" cellspacing="0" border="0"><tr>
+          ${contactCell(contactItems.slice(0, half))}
+          ${contactItems.length > half ? contactCell(contactItems.slice(half)) : ''}
+        </tr></table>
+      </td></tr>`;
+
     return `<table cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;font-family:Helvetica,Arial,sans-serif;border-radius:8px;overflow:hidden;">
   <tr><td bgcolor="${bgColor}" background="${bgPng}" style="background-color:${bgColor};background-image:url('${bgPng}');background-size:cover;background-repeat:no-repeat;background-position:center;">
     <table cellpadding="0" cellspacing="0" border="0" width="100%">
@@ -1655,38 +1773,15 @@
         <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
           ${avatarCell}
           <td style="padding:16px 24px;vertical-align:middle;width:100%;">
-            <div style="color:${txtMain};font-size:18px;line-height:1;font-family:Helvetica,Arial,sans-serif;font-weight:700;margin-bottom:8px;">${escHtml(d.name)}</div>
-            <div style="color:${txtSub};font-size:14px;line-height:1;font-family:Helvetica,Arial,sans-serif;font-weight:400;">${escHtml(d.title)}</div>
+            <div style="color:${txtMain};font-size:18px;line-height:1;font-family:Helvetica,Arial,sans-serif;font-weight:700;${d.hasTitle ? 'margin-bottom:8px;' : ''}">${escHtml(d.name)}</div>
+            ${d.hasTitle ? `<div style="color:${txtSub};font-size:14px;line-height:1;font-family:Helvetica,Arial,sans-serif;font-weight:400;">${escHtml(d.title)}</div>` : ''}
           </td>
           <td style="padding:16px 0;vertical-align:middle;white-space:nowrap;text-align:right;">
             <a href="${company.site}" target="_blank" style="display:block;border:0;text-decoration:none;"><img src="${A_LOGOS}${logo}" width="${logoW}" height="${logoH}" alt="${escHtml(company.name)}" border="0" style="display:block;margin-left:auto;border:0;width:${logoW}px;height:${logoH}px;"></a>
           </td>
         </tr></table>
       </td></tr>
-      <tr><td>
-        <table cellpadding="0" cellspacing="0" border="0"><tr>
-          <td style="padding:24px;vertical-align:top;">
-            <table cellpadding="0" cellspacing="0" border="0" style="margin-bottom:18px;"><tr>
-              ${icoTd('phone')}
-              <td style="color:${txtMain};font-size:14px;font-family:Helvetica,Arial,sans-serif;vertical-align:middle;white-space:nowrap;"><a href="tel:${escHtml((d.phone||'').replace(/[^0-9+]/g,''))}" style="color:${txtMain};text-decoration:none;">${escHtml(d.phone)}</a></td>
-            </tr></table>
-            <table cellpadding="0" cellspacing="0" border="0"><tr>
-              ${icoTd('email')}
-              <td style="color:${txtMain};font-size:14px;font-family:Helvetica,Arial,sans-serif;vertical-align:middle;white-space:nowrap;"><a href="mailto:${escHtml(d.email)}" style="color:${txtMain};text-decoration:none;">${escHtml(d.email)}</a></td>
-            </tr></table>
-          </td>
-          <td style="padding:24px;vertical-align:top;">
-            <table cellpadding="0" cellspacing="0" border="0" style="margin-bottom:18px;"><tr>
-              ${icoTd('address')}
-              <td style="color:${txtMain};font-size:14px;font-family:Helvetica,Arial,sans-serif;vertical-align:middle;white-space:nowrap;">${escHtml(d.address)}</td>
-            </tr></table>
-            <table cellpadding="0" cellspacing="0" border="0"><tr>
-              ${icoTd('globe')}
-              <td style="color:${txtMain};font-size:14px;font-family:Helvetica,Arial,sans-serif;vertical-align:middle;white-space:nowrap;"><a href="https://${escHtml(website)}" target="_blank" style="color:${txtMain};text-decoration:none;">${escHtml(website)}</a></td>
-            </tr></table>
-          </td>
-        </tr></table>
-      </td></tr>
+      ${contactBlock}
       ${extraRow}
     </table>
   </td></tr>
@@ -1744,12 +1839,12 @@
       ? `<img src="${d.avatarSrc}" width="80" height="80" alt="Photo" border="0" style="display:block;width:80px;height:80px;border-radius:6px;border:0;object-fit:cover;margin:0 auto 20px auto;">`
       : '';
 
-    const contactItems = [
-      { type: 'phone',   text: `<a href="tel:${escHtml((d.phone||'').replace(/[^0-9+]/g,''))}" style="color:${txtMain};text-decoration:none;">${escHtml(d.phone)}</a>` },
-      { type: 'email',   text: `<a href="mailto:${escHtml(d.email)}" style="color:${txtMain};text-decoration:none;">${escHtml(d.email)}</a>` },
-      { type: 'address', text: escHtml(d.address) },
-      { type: 'globe',   text: `<a href="https://${escHtml(website)}" target="_blank" style="color:${txtMain};text-decoration:none;">${escHtml(website)}</a>` },
-    ];
+    /* Only the rows that are switched on, in the order they have always been. */
+    const contactItems = [];
+    if (d.hasPhone)   contactItems.push({ type: 'phone',   text: `<a href="tel:${escHtml((d.phone||'').replace(/[^0-9+]/g,''))}" style="color:${txtMain};text-decoration:none;">${escHtml(d.phone)}</a>` });
+    if (d.hasEmail)   contactItems.push({ type: 'email',   text: `<a href="mailto:${escHtml(d.email)}" style="color:${txtMain};text-decoration:none;">${escHtml(d.email)}</a>` });
+    if (d.hasAddress) contactItems.push({ type: 'address', text: escHtml(d.address) });
+    if (d.hasWebsite) contactItems.push({ type: 'globe',   text: `<a href="https://${escHtml(website)}" target="_blank" style="color:${txtMain};text-decoration:none;">${escHtml(website)}</a>` });
 
     const contactRows = contactItems.map((c, i) => {
       const pb = i < contactItems.length - 1 ? '12px' : '0';
@@ -1768,8 +1863,8 @@
     <td bgcolor="${contentBgCol}" background="${bgPng2}" style="background-color:${contentBgCol};background-image:url('${bgPng2}');background-size:cover;background-repeat:no-repeat;background-position:center;">
       <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
         <td style="padding:24px 32px;border-right:1px solid ${sideBorder};vertical-align:middle;text-align:center;white-space:nowrap;">
-          ${photoHtml}<div style="color:${txtMain};font-size:18px;line-height:1;font-family:Helvetica,Arial,sans-serif;font-weight:700;margin-bottom:8px;">${escHtml(d.name)}</div>
-          <div style="color:${txtSub};font-size:14px;line-height:1;font-family:Helvetica,Arial,sans-serif;font-weight:400;">${escHtml(d.title)}</div>
+          ${photoHtml}<div style="color:${txtMain};font-size:18px;line-height:1;font-family:Helvetica,Arial,sans-serif;font-weight:700;${d.hasTitle ? 'margin-bottom:8px;' : ''}">${escHtml(d.name)}</div>
+          ${d.hasTitle ? `<div style="color:${txtSub};font-size:14px;line-height:1;font-family:Helvetica,Arial,sans-serif;font-weight:400;">${escHtml(d.title)}</div>` : ''}
         </td>
         <td style="padding:24px;vertical-align:top;width:100%;">
           <table cellpadding="0" cellspacing="0" border="0" width="100%">
@@ -1933,12 +2028,12 @@
     const website = (d.website || company.website).replace(/^https?:\/\//, '');
     const telHref = (v) => 'tel:' + String(v).replace(/[^0-9+]/g, '');
 
+    /* Every row here is optional and every row is governed the same way: it
+       appears when its box in the form is ticked and holds something. Nothing
+       is positional, so switching one off closes the gap rather than leaving
+       an icon beside a blank line. */
     const items = [];
-    items.push({ icon: 'address', html: escHtml(d.address) });
-    /* Clearing the phone field removes its row, the way mobile, email and
-       website already behave. Someone who only has a mobile used to type the
-       same number into both boxes, because emptying this one left the handset
-       icon sitting beside a blank line. The extension goes with it. */
+    if (d.hasAddress) items.push({ icon: 'address', html: escHtml(d.address) });
     if (d.hasPhone) items.push({ icon: 'phone', html:
       `<a href="${telHref(d.phone)}" style="color:${TXT};text-decoration:none;">${escHtml(d.phone)}${d.ext ? ',' : ''}</a>` +
       (d.ext ? `&nbsp;&nbsp;Ext.&nbsp;${escHtml(d.ext)}` : '') });
@@ -1946,7 +2041,7 @@
       `<a href="${telHref(d.mobile)}" style="color:${TXT};text-decoration:none;">${escHtml(d.mobile)}</a>` });
     if (d.hasEmail) items.push({ icon: 'email', html:
       `<a href="mailto:${escHtml(d.email)}" style="color:${TXT};text-decoration:none;">${escHtml(d.email)}</a>` });
-    if (website) items.push({ icon: 'globe', html:
+    if (d.hasWebsite && website) items.push({ icon: 'globe', html:
       `<a href="https://${escHtml(website)}" target="_blank" style="color:${TXT};text-decoration:underline;">${escHtml(website)}</a>` });
 
     const rowsAt = (size, line) => items.map((c, i) => {
@@ -1982,6 +2077,7 @@
 
     return {
       TXT: TXT, BORDER: BORDER, FF: FF, ACCENT: brand.accent,
+      hasContacts: items.length > 0,
       contactRows: contactRows,
       contactRowsSmall: contactRowsSmall,
       logoTable: logoTable,
@@ -2019,20 +2115,20 @@
   <tr>
     <td width="204" style="width:204px;padding:22px 20px ${tailL} 0;${rules}border-right:1px solid ${P.BORDER};vertical-align:middle;text-align:center;">
       ${photoHtml}<div style="font-family:${P.FF};font-size:14px;line-height:20px;font-weight:700;color:${P.TXT};">${escHtml(d.name)}</div>
-      <div style="font-family:${P.FF};font-size:12px;line-height:20px;font-weight:600;color:${P.ACCENT};">${escHtml(d.title)}</div>
+      ${d.hasTitle ? `<div style="font-family:${P.FF};font-size:12px;line-height:20px;font-weight:600;color:${P.ACCENT};">${escHtml(d.title)}</div>` : ''}
     </td>
     <td style="padding:22px 32px ${tailR} 32px;${rules}vertical-align:middle;">
       <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
         <tr>
-          <td style="padding:0 0 ${Math.max(12, 40 - (P.logoH - 16))}px 0;line-height:0;font-size:0;">${P.logoTable('left')}</td>
+          <td style="padding:0 0 ${P.hasContacts ? Math.max(12, 40 - (P.logoH - 16)) : 0}px 0;line-height:0;font-size:0;">${P.logoTable('left')}</td>
         </tr>
-        <tr>
+        ${P.hasContacts ? `<tr>
           <td>
             <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
             ${P.contactRows}
             </table>
           </td>
-        </tr>
+        </tr>` : ''}
         ${extraRow}
       </table>
     </td>
@@ -2056,16 +2152,16 @@
         <tr>
           <td style="padding:0 0 24px 0;">
             <div style="font-family:${P.FF};font-size:16px;line-height:23px;font-weight:700;color:${P.TXT};">${escHtml(d.name)}</div>
-            <div style="font-family:${P.FF};font-size:14px;line-height:18px;font-weight:600;color:${P.ACCENT};padding-top:2px;">${escHtml(d.title)}</div>
+            ${d.hasTitle ? `<div style="font-family:${P.FF};font-size:14px;line-height:18px;font-weight:600;color:${P.ACCENT};padding-top:2px;">${escHtml(d.title)}</div>` : ''}
           </td>
         </tr>
-        <tr>
+        ${P.hasContacts ? `<tr>
           <td style="padding:0 0 24px 0;">
             <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
             ${P.contactRows}
             </table>
           </td>
-        </tr>
+        </tr>` : ''}
         ${extraRow}
         <tr>
           <td style="line-height:0;font-size:0;">${P.logoTable('left')}</td>
@@ -2093,16 +2189,16 @@
         <tr>
           <td style="padding:0 0 16px 0;">
             <div style="font-family:${P.FF};font-size:14px;line-height:20px;font-weight:700;color:${P.TXT};">${escHtml(d.name)}</div>
-            <div style="font-family:${P.FF};font-size:13px;line-height:17px;font-weight:600;color:${P.ACCENT};padding-top:2px;">${escHtml(d.title)}</div>
+            ${d.hasTitle ? `<div style="font-family:${P.FF};font-size:13px;line-height:17px;font-weight:600;color:${P.ACCENT};padding-top:2px;">${escHtml(d.title)}</div>` : ''}
           </td>
         </tr>
-        <tr>
+        ${P.hasContacts ? `<tr>
           <td style="padding:16px 0;border-top:1px solid ${P.BORDER};">
             <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
             ${P.contactRowsSmall}
             </table>
           </td>
-        </tr>
+        </tr>` : ''}
         ${extraRow}
         <tr>
           <td style="padding:16px 0 0 0;border-top:1px solid ${P.BORDER};line-height:0;font-size:0;">${P.logoTable('left')}</td>
@@ -2125,6 +2221,19 @@
        the mobile fills it when there is one; with neither given it goes. */
     const phone   = d.mobile || (d.hasPhone ? d.phone : '');
     const telHref = 'tel:' + String(phone).replace(/[^0-9+]/g, '');
+
+    /* The contact block is built as a list so that switching a row off closes
+       the gap instead of leaving one. Every line steps 21px -- its line-height
+       plus the padding under it -- and the last line carries no padding,
+       whichever line that turns out to be. */
+    const lines = [];
+    lines.push({ lh: 17, pb: 4, weight: 'font-weight:500;', html: escHtml(d.name) + (d.hasTitle ? ', ' + escHtml(d.title) : '') });
+    if (d.hasAddress) lines.push({ lh: 18, pb: 3, weight: '', html: escHtml(d.address) });
+    if (phone)        lines.push({ lh: 18, pb: 3, weight: '', html: `Mobile line: <a href="${telHref}" style="color:${NAVY};text-decoration:none;">${escHtml(phone)}</a>` });
+    if (d.hasWebsite) lines.push({ lh: 18, pb: 3, weight: '', html: `<a href="https://${escHtml(website)}" target="_blank" style="color:${NAVY};text-decoration:underline;">${escHtml(website)}</a>` });
+    const contactLines = lines.map((l, i) =>
+      `<div style="font-family:${FF};font-size:13px;line-height:${l.lh}px;${l.weight}color:${NAVY};${i < lines.length - 1 ? `padding:0 0 ${l.pb}px 0;` : ''}">${l.html}</div>`
+    ).join('\n            ');
 
     const certs = [
       { file: 'sig-cert-opca.png', label: 'OPCA' },
@@ -2183,10 +2292,7 @@
         <tr>
           <td style="border-left:1px solid ${LINE};padding:0 0 8px 18px;font-family:${FF};color:${NAVY};letter-spacing:0.26px;">
             <!-- Same 21px step as Template 5, so the two read alike in a thread. -->
-            <div style="font-family:${FF};font-size:13px;line-height:17px;font-weight:500;color:${NAVY};padding:0 0 4px 0;">${escHtml(d.name)}, ${escHtml(d.title)}</div>
-            <div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};padding:0 0 3px 0;">${escHtml(d.address)}</div>
-            ${phone ? `<div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};padding:0 0 3px 0;">Mobile line: <a href="${telHref}" style="color:${NAVY};text-decoration:none;">${escHtml(phone)}</a></div>` : ''}
-            <div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};"><a href="https://${escHtml(website)}" target="_blank" style="color:${NAVY};text-decoration:underline;">${escHtml(website)}</a></div>
+            ${contactLines}
             ${extraBlock}
           </td>
         </tr>
@@ -2211,6 +2317,17 @@
     /* Both number fields are optional; with neither given the line goes. */
     const mobile  = d.mobile || (d.hasPhone ? d.phone : '');
     const telHref = 'tel:' + String(mobile).replace(/[^0-9+]/g, '');
+
+    /* Built as a list, like Template 4: a row that is switched off closes the
+       gap, and the 21px step holds however many rows are left. */
+    const lines = [];
+    lines.push({ lh: 17, pb: 4, weight: 'font-weight:500;', html: escHtml(d.name) + (d.hasTitle ? ', ' + escHtml(d.title) : '') });
+    if (d.hasAddress) lines.push({ lh: 18, pb: 3, weight: '', html: escHtml(d.address) });
+    if (mobile)       lines.push({ lh: 18, pb: 3, weight: '', html: `Direct Line: <a href="${telHref}" style="color:${NAVY};text-decoration:none;">${escHtml(mobile)}</a>` });
+    if (d.hasWebsite) lines.push({ lh: 18, pb: 3, weight: '', html: `<a href="https://${escHtml(website)}" target="_blank" style="color:${NAVY};text-decoration:underline;">${escHtml(website)}</a>` });
+    const contactLines = lines.map((l, i) =>
+      `<div style="font-family:${FF};font-size:13px;line-height:${l.lh}px;${l.weight}color:${NAVY};${i < lines.length - 1 ? `padding:0 0 ${l.pb}px 0;` : ''}">${l.html}</div>`
+    ).join('\n            ');
 
     /* The row ends with the JumboBee mark, which links to the same place as the button. */
     const order = ['instagram', 'facebook', 'linkedin', 'youtube', 'x'];
@@ -2280,10 +2397,7 @@
                  lines nearly touched, and the airier first cut of this one:
                  every line steps 21px (line-height plus the padding under it),
                  against 23/26/26/20 before. -->
-            <div style="font-family:${FF};font-size:13px;line-height:17px;font-weight:500;color:${NAVY};padding:0 0 4px 0;">${escHtml(d.name)}, ${escHtml(d.title)}</div>
-            <div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};padding:0 0 3px 0;">${escHtml(d.address)}</div>
-            ${mobile ? `<div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};padding:0 0 3px 0;">Direct Line: <a href="${telHref}" style="color:${NAVY};text-decoration:none;">${escHtml(mobile)}</a></div>` : ''}
-            <div style="font-family:${FF};font-size:13px;line-height:18px;color:${NAVY};"><a href="https://${escHtml(website)}" target="_blank" style="color:${NAVY};text-decoration:underline;">${escHtml(website)}</a></div>
+            ${contactLines}
             ${extraBlock}
           </td>
         </tr>
@@ -2331,10 +2445,18 @@
       email:      fields.email.value    || '[email]',
       address:    fields.address.value  || '[address]',
       website:    fields.website.value  || company.website,
-      ext:        fields.phoneExt.value.trim(),
-      mobile:     fields.mobile.value.trim(),
-      hasEmail:   !!fields.email.value.trim() && fields.email.value.trim() !== '[email]',
-      hasPhone:   !!fields.phone.value.trim() && fields.phone.value.trim() !== '[phone number]',
+      /* Each of these answers one question: does this row go into the
+         signature? A row goes in when its box is ticked and there is something
+         real to print. Clearing a field and unticking it do the same thing. */
+      ext:        fieldOn('phoneExt') ? fields.phoneExt.value.trim() : '',
+      mobile:     fieldOn('mobile')   ? fields.mobile.value.trim()   : '',
+      hasEmail:   fieldSet('email',   '[email]'),
+      hasPhone:   fieldSet('phone',   '[phone number]'),
+      hasTitle:   fieldSet('jobTitle', '[Job Title]'),
+      hasAddress: fieldSet('address', '[address]'),
+      /* The website box falls back to the company's own, so there is always
+         something to print: the tick alone decides. */
+      hasWebsite: fieldOn('website'),
       company:    currentCompany,
       office:     currentOffice,
       ctaOn:      ctaToggle.checked,
@@ -3031,6 +3153,13 @@
     input.addEventListener('change', updateSignature);
   });
 
+  Object.values(uses).forEach((box) => {
+    box.addEventListener('change', () => {
+      syncFieldUse();
+      updateSignature();
+    });
+  });
+
   extraText.addEventListener('input', updateSignature);
   extraText.addEventListener('paste', (e) => {
     e.preventDefault();
@@ -3042,6 +3171,7 @@
   document.getElementById('downloadBtn').addEventListener('click', downloadSignature);
 
   loadSavedValues();
+  syncFieldUse();
   highlightCompanyOption();
   highlightOfficeOption();
   highlightCtaStyleOption();
