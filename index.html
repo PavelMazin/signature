@@ -759,7 +759,7 @@
        two cannot drift apart the way they did while the label was frozen.
        To tell whether a browser is holding an old copy, curl the page and
        grep for data-deployed. -->
-  <div id="buildBadge" data-deployed="2026-12-28 23:19" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-28 23:19</div>
+  <div id="buildBadge" data-deployed="2026-12-28 23:23" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-28 23:23</div>
   <script>(function () {
     var b = document.getElementById('buildBadge');
     b.textContent = 'build ' + b.getAttribute('data-deployed');
@@ -1107,7 +1107,7 @@
             <input id="phoneExt" type="text" placeholder="313" />
           </div>
 
-          <div class="field t3-only">
+          <div class="field t3-only" id="mobileField">
             <div class="field-head">
               <label for="mobile">Mobile phone</label>
               <label class="field-use"><input type="checkbox" id="useMobile" checked /> Show</label>
@@ -2545,10 +2545,14 @@
     });
     const themed = currentTemplate === 'template1' || currentTemplate === 'template2';
     const brandLayout = currentTemplate === 'template3' || currentTemplate === 'nophoto' || currentTemplate === 'nophototest';
-    // The Atlantic Project Cargo layout prints no email and no extension either.
-    const isApcLayout = currentTemplate === 'template3apc';
+    /* Templates 4 and 5 print no email and no extension, so neither is asked
+       for. They do print the mobile, falling back to the phone, so its box has
+       to be on screen: hidden, it put a number in the signature that could be
+       neither seen nor switched off. */
+    const isApcLayout = currentTemplate === 'template3apc' || currentTemplate === 'apctest';
     document.getElementById('themeSection').classList.toggle('visible', themed);
     document.querySelectorAll('.field.t3-only').forEach(el => el.classList.toggle('visible', brandLayout));
+    document.getElementById('mobileField').classList.toggle('visible', brandLayout || isApcLayout);
     document.getElementById('emailField').classList.toggle('field-hidden', isApcLayout);
     document.getElementById('photoSection').classList.toggle('field-hidden', PHOTOLESS.indexOf(currentTemplate) !== -1);
     renderCurrentTemplate();
@@ -3015,7 +3019,7 @@
   /* A standalone page a colleague can open and install the signature from. */
   function buildShareFile(signatureHTML, d, note) {
     const company = COMPANIES[d.company] || COMPANIES.aec;
-    const who = [d.name, d.title].filter(v => v && !/^\[.*\]$/.test(v)).join(' — ');
+    const who = [d.name, d.hasTitle ? d.title : ''].filter(v => v && !/^\[.*\]$/.test(v)).join(' — ');
     const noteHtml = note
       ? `<p class="warn">This copy was saved without the photo — ${escHtml(note)}. Generate the file again once the photo is ready.</p>`
       : '';
