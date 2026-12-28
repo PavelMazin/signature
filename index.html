@@ -759,7 +759,7 @@
        two cannot drift apart the way they did while the label was frozen.
        To tell whether a browser is holding an old copy, curl the page and
        grep for data-deployed. -->
-  <div id="buildBadge" data-deployed="2026-12-17 18:26" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-17 18:26</div>
+  <div id="buildBadge" data-deployed="2026-12-28 23:19" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-28 23:19</div>
   <script>(function () {
     var b = document.getElementById('buildBadge');
     b.textContent = 'build ' + b.getAttribute('data-deployed');
@@ -905,6 +905,9 @@
               </label>
               <label class="company-option">
                 <input type="radio" name="company" value="jumbobee" /> JumboBee
+              </label>
+              <label class="company-option">
+                <input type="radio" name="company" value="jbb" /> JB Brokerage
               </label>
               <label class="company-option">
                 <input type="radio" name="company" value="apc" /> Atlantic Project Cargo
@@ -1289,6 +1292,9 @@
   const COMPANIES = {
     aec:      { name: 'Atlantic Express Corp.',  website: 'atlanticexpresscorp.com',  site: 'https://www.atlanticexpresscorp.com/', logo: 'old_logo.png',                    logoW: 130, logoH: 36 },
     jumbobee: { name: 'JumboBee',                website: 'jumbobee.com',             site: 'https://jumbobee.com/',                logo: 'JumboBee_logo.png',               logoW: 149, logoH: 22 },
+    /* No address of its own yet: with these empty the website box starts blank
+       and the logo links to whatever is typed there. */
+    jbb:      { name: 'JB Brokerage',            website: '', site: '', logo: 'sig-logo-jbb.png', logoW: 174, logoH: 32 },
     apc:      { name: 'Atlantic Project Cargo',  website: 'atlanticprojectcargo.com', site: 'https://atlanticprojectcargo.com/',     logo: 'Atlantic_Project_Cargo_logo.png', logoW: 210, logoH: 30 },
     paec:     { name: 'Pacific Atlantic Express Corp.', website: 'atlanticexpresscorp.com', site: 'https://www.atlanticexpresscorp.com/', logo: 'sig-logo-paec-light.png', logoW: 128, logoH: 44 },
     intertrade: { name: 'Intertrade Inc.', website: 'intertradecars.com', site: 'https://www.intertradecars.com/', logo: 'sig-logo-intertrade.png', logoW: 129, logoH: 26 },
@@ -1308,6 +1314,7 @@
        to a line below to offer them again. */
     paec:       ['nophototest'], /* ['nophototest', 'template3', 'nophoto'] */
     jumbobee:   ['template3', 'nophoto'],
+    jbb:        ['template3', 'nophoto'],
     apc:        ['template3', 'nophoto', 'template3apc', 'apctest'],
     intertrade: ['nophototest'], /* ['nophototest', 'template3', 'nophoto'] */
     autotrade:  ['nophototest'], /* ['nophototest', 'template3', 'nophoto'] */
@@ -1319,6 +1326,7 @@
      logoH is kept at 44 or below so the card stays 200px tall. */
   const T3_BRAND = {
     jumbobee:   { accent: '#2E5630', logo: 'sig-logo-jb-t3.png',      logoW: 108, logoH: 16, iconPrefix: '' },
+    jbb:        { accent: '#0F302E', logo: 'sig-logo-jbb.png',        logoW: 174, logoH: 32, iconPrefix: 'jbb-' },
     aec:        { accent: '#353391', logo: 'sig-logo-aec-light.png',  logoW: 123, logoH: 34, iconPrefix: 'aec-' },
     paec:       { accent: '#2527A4', logo: 'sig-logo-paec-light.png', logoW: 116, logoH: 40, iconPrefix: 'paec-' },
     apc:        { accent: '#222572', logo: 'sig-logo-apc-dark.png',   logoW: 171, logoH: 24, iconPrefix: 'apc-' },
@@ -1903,8 +1911,8 @@
 </table>`;
   }
 
-  /* ---- Banner under the signature, Atlantic Project Cargo only ---- */
-  const CTA_COMPANIES = ['apc', 'ahl'];
+  /* ---- Banner under the signature, for the companies listed here ---- */
+  const CTA_COMPANIES = ['apc', 'ahl', 'jbb'];
 
   /* The banner is the bottom band of the signature, in one of two fills. */
   const CTA_FILLS = {
