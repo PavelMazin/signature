@@ -759,7 +759,7 @@
        two cannot drift apart the way they did while the label was frozen.
        To tell whether a browser is holding an old copy, curl the page and
        grep for data-deployed. -->
-  <div id="buildBadge" data-deployed="2026-12-28 23:23" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-28 23:23</div>
+  <div id="buildBadge" data-deployed="2026-12-28 23:28" style="position:fixed;right:8px;bottom:6px;z-index:9999;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#8A8AA0;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:2px 8px;pointer-events:none;user-select:none;">build 2026-12-28 23:28</div>
   <script>(function () {
     var b = document.getElementById('buildBadge');
     b.textContent = 'build ' + b.getAttribute('data-deployed');
@@ -1292,9 +1292,7 @@
   const COMPANIES = {
     aec:      { name: 'Atlantic Express Corp.',  website: 'atlanticexpresscorp.com',  site: 'https://www.atlanticexpresscorp.com/', logo: 'old_logo.png',                    logoW: 130, logoH: 36 },
     jumbobee: { name: 'JumboBee',                website: 'jumbobee.com',             site: 'https://jumbobee.com/',                logo: 'JumboBee_logo.png',               logoW: 149, logoH: 22 },
-    /* No address of its own yet: with these empty the website box starts blank
-       and the logo links to whatever is typed there. */
-    jbb:      { name: 'JB Brokerage',            website: '', site: '', logo: 'sig-logo-jbb.png', logoW: 174, logoH: 32 },
+    jbb:      { name: 'JB Brokerage',            website: 'jb-brokerage.com',         site: 'https://jb-brokerage.com/', logo: 'sig-logo-jbb.png', logoW: 174, logoH: 32 },
     apc:      { name: 'Atlantic Project Cargo',  website: 'atlanticprojectcargo.com', site: 'https://atlanticprojectcargo.com/',     logo: 'Atlantic_Project_Cargo_logo.png', logoW: 210, logoH: 30 },
     paec:     { name: 'Pacific Atlantic Express Corp.', website: 'atlanticexpresscorp.com', site: 'https://www.atlanticexpresscorp.com/', logo: 'sig-logo-paec-light.png', logoW: 128, logoH: 44 },
     intertrade: { name: 'Intertrade Inc.', website: 'intertradecars.com', site: 'https://www.intertradecars.com/', logo: 'sig-logo-intertrade.png', logoW: 129, logoH: 26 },
@@ -1626,7 +1624,12 @@
            was saved for this same company. Otherwise the company's own takes
            over, and for Autotrade and AE Trucking, which have none, the box is
            left empty to be filled in rather than carrying someone else's. */
-        if (saved.websiteFor !== currentCompany) {
+        /* A box saved empty counts too: the markup's own default is the Atlantic
+           Express address, and it used to show through for a company with no
+           site. JB Brokerage launched without one, so a browser that opened it
+           then may have stored that address as its own; drop it. */
+        const strayJbb = currentCompany === 'jbb' && saved.website === COMPANIES.aec.website;
+        if (saved.websiteFor !== currentCompany || !saved.website || strayJbb) {
           fields.website.value = COMPANIES[currentCompany].website;
         }
       }
